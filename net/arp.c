@@ -13,6 +13,7 @@
 #include <net.h>
 #include <vsprintf.h>
 #include <linux/delay.h>
+#include <time.h>
 
 #include "arp.h"
 
@@ -21,6 +22,8 @@ static struct in_addr net_arp_wait_reply_ip;
 /* MAC address of waiting packet's destination */
 uchar	       *arp_wait_packet_ethaddr;
 int		arp_wait_tx_packet_size;
+/* Timestamp (us) when the waiting packet was actually transmitted */
+ulong		arp_wait_tx_time_us;
 ulong		arp_wait_timer_start;
 int		arp_wait_try;
 uchar	       *arp_tx_packet; /* THE ARP transmit packet */
@@ -208,6 +211,7 @@ void arp_receive(struct ethernet_hdr *et, struct ip_udp_hdr *ip, int len)
 			   and transmit it */
 			memcpy(((struct ethernet_hdr *)net_tx_packet)->et_dest,
 			       &arp->ar_sha, ARP_HLEN);
+			arp_wait_tx_time_us = timer_get_us();
 			net_send_packet(net_tx_packet, arp_wait_tx_packet_size);
 
 			/* no arp request pending now */

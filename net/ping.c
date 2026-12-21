@@ -12,11 +12,15 @@
 #include "arp.h"
 #include <log.h>
 #include <net.h>
+#include <time.h>
 
 static ushort ping_seq_number;
 
 /* The ip address to ping */
 struct in_addr net_ping_ip;
+
+/* Round-trip time of the last successful ping, in microseconds */
+ulong net_ping_rtt_us;
 
 static void set_icmp_header(uchar *pkt, struct in_addr dest)
 {
@@ -85,8 +89,10 @@ void ping_receive(struct ethernet_hdr *et, struct ip_udp_hdr *ip, int len)
 	switch (icmph->type) {
 	case ICMP_ECHO_REPLY:
 		src_ip = net_read_ip((void *)&ip->ip_src);
-		if (src_ip.s_addr == net_ping_ip.s_addr)
+		if (src_ip.s_addr == net_ping_ip.s_addr) {
+			net_ping_rtt_us = timer_get_us() - arp_wait_tx_time_us;
 			net_set_state(NETLOOP_SUCCESS);
+		}
 		return;
 	case ICMP_ECHO_REQUEST:
 		if (net_ip.s_addr == 0)

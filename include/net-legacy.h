@@ -316,6 +316,7 @@ extern char *net_dns_env_var;		/* the env var to put the ip into */
 
 #if defined(CONFIG_CMD_PING)
 extern struct in_addr net_ping_ip;	/* the ip address to ping */
+extern ulong net_ping_rtt_us;		/* last ping round-trip time in us */
 #endif
 
 #if defined(CONFIG_CMD_CDP)

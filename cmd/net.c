@@ -439,7 +439,8 @@ int do_ping(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 		return CMD_RET_FAILURE;
 	}
 
-	printf("host %s is alive\n", argv[1]);
+	printf("host %s is alive, rtt=%lu us\n", argv[1], net_ping_rtt_us);
+	env_set_ulong("pingrtt", net_ping_rtt_us);
 
 	return CMD_RET_SUCCESS;
 }
